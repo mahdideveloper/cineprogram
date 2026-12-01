@@ -38,15 +38,19 @@ return [
 
     // Defaults copied into each project's settings; producers change them per project.
     'project_defaults' => [
-        'tracking_window_before_minutes' => 120,
-        'tracking_window_after_minutes' => 180,
+        'tracking_before_minutes' => 120,
+        'tracking_after_minutes' => 180,
         'geofence_radius_m' => 200,
-        'reminder_offsets_minutes' => [2880, 720, 180, 60],
+        'reminder_offsets' => [2880, 720, 180, 60],
+        'late_after_minutes' => 10,
+        'gps_silence_minutes' => 10,
         'reminder_channels' => ['push', 'in_app', 'sms'],
         'confirm_deadline_minutes' => 60,
     ],
 
     'export' => [
-        'grace_days_after_contract' => (int) env('EXPORT_GRACE_DAYS', 30),
+        // How long download links stay valid, and how long a workspace stays read-only after its contract ends.
+        'grace_days' => (int) env('EXPORT_GRACE_DAYS', 30),
+        'disk' => env('EXPORT_DISK', 'local'),
     ],
 ];

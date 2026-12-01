@@ -66,7 +66,13 @@ const switchTenant = (id) => router.post(route('workspaces.switch', id));
                     <Link :href="route('dashboard')" class="nav-item" :class="{ active: isActive('dashboard') }"><Icon name="film" />پروژه‌ها</Link>
                     <Link v-if="route().has('billing.index')" :href="route('billing.index')" class="nav-item" :class="{ active: isActive('billing.*') }"><Icon name="wallet" />اشتراک و پرداخت</Link>
                     <Link v-if="route().has('backups.index')" :href="route('backups.index')" class="nav-item" :class="{ active: isActive('backups.*') }"><Icon name="db" />پشتیبان و خروجی</Link>
-                    <Link v-if="user?.is_super_admin" :href="route('admin.dashboard')" class="nav-item"><Icon name="crown" />پنل مدیر کل</Link>
+                    <template v-if="user?.is_super_admin">
+                        <p class="mt-5 mb-1.5 px-3 text-[10px] font-bold tracking-widest text-ink-500">مدیر کل</p>
+                        <Link :href="route('admin.dashboard')" class="nav-item" :class="{ active: isActive('admin.dashboard') }"><Icon name="crown" />داشبورد</Link>
+                        <Link :href="route('admin.tenants')" class="nav-item" :class="{ active: isActive('admin.tenants') }"><Icon name="globe" />فضاهای کاری</Link>
+                        <Link :href="route('admin.plans')" class="nav-item" :class="{ active: isActive('admin.plans') }"><Icon name="wallet" />پلن‌ها و قیمت‌ها</Link>
+                        <Link :href="route('admin.backups')" class="nav-item" :class="{ active: isActive('admin.backups') }"><Icon name="db" />پشتیبان سیستم</Link>
+                    </template>
                 </div>
                 <template v-else>
                     <div>

@@ -25,5 +25,6 @@ class CallTime extends Model
     public function setter(): BelongsTo { return $this->belongsTo(ProjectMember::class, 'set_by'); }
     public function location(): BelongsTo { return $this->belongsTo(Location::class); }
     public function pings(): HasMany { return $this->hasMany(LocationPing::class); }
+    public function lastPing(): \Illuminate\Database\Eloquent\Relations\HasOne { return $this->hasOne(LocationPing::class)->latestOfMany('recorded_at'); }
     public function reminders(): HasMany { return $this->hasMany(CallTimeReminder::class); }
 }

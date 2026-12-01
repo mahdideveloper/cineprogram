@@ -32,6 +32,8 @@ Route::middleware('auth')->group(function () {
     Route::post('notifications/read', [AccountController::class, 'markRead'])->name('notifications.read');
 
     Route::get('media/{media}', [P\MediaController::class, 'stream'])->name('media.show');
+    Route::get('billing/callback', [\App\Http\Controllers\Web\BillingController::class, 'callback'])->name('billing.callback');
+    Route::get('exports/{token}', [\App\Http\Controllers\Web\BackupController::class, 'download'])->name('exports.download');
 
     Route::middleware('tenant:required')->group(function () {
         Route::get('app', [DashboardController::class, 'index'])->name('dashboard');
