@@ -28,6 +28,11 @@ class Notifier
     public function toUser(User $user, string $type, string $title, ?string $body = null, array $data = [], ?array $channels = null, ?Model $subject = null): array
     {
         $channels ??= ['in_app', 'push'];
+        // Users may turn off push/SMS for routine updates; call-time alerts always go out.
+        if (! str_starts_with($type, 'call_time.')) {
+            $prefs = $user->notification_prefs ?? [];
+            $channels = array_values(array_filter($channels, fn ($c) => $c === 'in_app' || ($prefs[$c] ?? true)));
+        }
         $deliveries = [];
 
         foreach ($channels as $channel) {
@@ -64,7 +69,7 @@ class Notifier
 
     private function inApp(User $user, string $type, string $title, ?string $body, array $data): string
     {
-        $user->notify(new InAppNotification($type, $title, $body, $data));
+        rescue(fn () => $user->notify(new InAppNotification($type, $title, $body, $data)));
 
         return (string) $user->notifications()->latest()->value('id');
     }

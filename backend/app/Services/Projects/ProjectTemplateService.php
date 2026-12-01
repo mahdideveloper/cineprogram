@@ -79,7 +79,7 @@ class ProjectTemplateService
                 'icon' => $def['icon'],
                 'creative' => $def['creative'],
                 'stages' => $def['stages'],
-                'modules' => [],
+                'modules' => config('unit_modules.by_unit.'.$def['key'], []),
                 'sort' => $sort,
             ]);
 

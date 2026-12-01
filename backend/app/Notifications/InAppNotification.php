@@ -11,7 +11,7 @@ class InAppNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'broadcast'];
+        return config('broadcasting.default') === 'reverb' ? ['database', 'broadcast'] : ['database'];
     }
 
     public function toArray(object $notifiable): array

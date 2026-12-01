@@ -83,6 +83,7 @@ class ApprovalService
         $chain = $this->chainFor($requester, $type);
         if ($chain === []) {
             $approval->update(['status' => 'approved', 'resolved_at' => now()]);
+            $this->syncSubject($approval);
 
             return;
         }
@@ -136,11 +137,13 @@ class ApprovalService
                     $this->notifyPending($approval);
                 } else {
                     $approval->update(['status' => 'approved', 'resolved_at' => now()]);
+                    $this->syncSubject($approval);
                     $this->notifyRequester($approval, 'درخواست شما تأیید شد');
                 }
             } else {
                 $approval->steps()->where('status', 'waiting')->update(['status' => 'skipped']);
                 $approval->update(['status' => $action === 'reject' ? 'rejected' : 'returned', 'resolved_at' => now()]);
+                $this->syncSubject($approval);
                 $this->notifyRequester($approval, $action === 'reject' ? 'درخواست شما رد شد' : 'درخواست برای اصلاح برگشت خورد', $reason);
             }
 
@@ -162,6 +165,17 @@ class ApprovalService
 
             return $approval->fresh('steps');
         });
+    }
+
+    /** Mirrors the approval outcome on the subject (report, expense, location...) when it has a status. */
+    private function syncSubject(Approval $approval): void
+    {
+        $subject = $approval->approvable;
+        if ($subject && method_exists($subject, 'onApprovalResolved')) {
+            $subject->onApprovalResolved($approval->status);
+        } elseif ($subject && array_key_exists('status', $subject->getAttributes())) {
+            $subject->update(['status' => $approval->status]);
+        }
     }
 
     private function notifyPending(Approval $approval): void

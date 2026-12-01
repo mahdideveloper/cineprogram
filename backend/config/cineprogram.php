@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'avatar_disk' => env('AVATAR_DISK', 'public'),
+    'media_disk' => env('MEDIA_DISK', env('FILESYSTEM_DISK', 'local')),
     // Central (non-tenant) domains. Tenants live on <slug>.<central domain>.
     // Add the .com domain here later, e.g. CENTRAL_DOMAINS="cineprogram.ir,cineprogram.com"
     'central_domains' => array_filter(array_map('trim', explode(',', env('CENTRAL_DOMAINS', 'cineprogram.ir,cineprogram.test,localhost,127.0.0.1')))),

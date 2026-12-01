@@ -25,6 +25,10 @@ class Media extends Model
 
     public function mediable(): MorphTo { return $this->morphTo(); }
     public function uploader(): BelongsTo { return $this->belongsTo(ProjectMember::class, "uploaded_by"); }
+    public function author(): BelongsTo { return $this->belongsTo(ProjectMember::class, "uploaded_by"); }
+    public function unit(): BelongsTo { return $this->belongsTo(Unit::class); }
+    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
+    public function comments(): \Illuminate\Database\Eloquent\Relations\MorphMany { return $this->morphMany(Comment::class, "commentable")->latest(); }
     public function links(): \Illuminate\Database\Eloquent\Relations\MorphMany { return $this->morphMany(Linkable::class, "source"); }
 
     public function getUrlAttribute(): string

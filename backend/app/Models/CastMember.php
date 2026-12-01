@@ -21,6 +21,7 @@ class CastMember extends Model
         return ['availability' => 'array'];
     }
 
+    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
     public function member(): BelongsTo { return $this->belongsTo(ProjectMember::class, "member_id"); }
     public function scenes(): BelongsToMany { return $this->belongsToMany(Scene::class, "scene_cast"); }
 }

@@ -15,13 +15,20 @@ use Illuminate\Support\Collection;
  */
 class ProjectGate
 {
+    /** @var array<string, Collection<int, ProjectMember>> */
+    private array $cache = [];
+
     /** @return Collection<int, ProjectMember> */
     public function memberships(User $user, Project $project): Collection
     {
-        static $cache = [];
         $key = $user->id.':'.$project->id;
 
-        return $cache[$key] ??= $project->members()->where('user_id', $user->id)->get();
+        return $this->cache[$key] ??= $project->members()->where('user_id', $user->id)->get();
+    }
+
+    public function forget(): void
+    {
+        $this->cache = [];
     }
 
     public function isMember(User $user, Project $project): bool

@@ -21,7 +21,11 @@ class Location extends Model
         return ['lat' => 'float', 'lng' => 'float'];
     }
 
+    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
     public function linkedFrom(): \Illuminate\Database\Eloquent\Relations\MorphMany { return $this->morphMany(Linkable::class, "target"); }
     public function creator(): BelongsTo { return $this->belongsTo(ProjectMember::class, "created_by"); }
+    public function author(): BelongsTo { return $this->belongsTo(ProjectMember::class, "created_by"); }
+    public function onApprovalResolved(string $status): void { $this->update(["status" => ["approved" => "approved", "rejected" => "rejected"][$status] ?? "scouted"]); }
     public function scenes(): HasMany { return $this->hasMany(Scene::class); }
+    public function approval(): \Illuminate\Database\Eloquent\Relations\MorphOne { return $this->morphOne(Approval::class, "approvable")->latestOfMany(); }
 }

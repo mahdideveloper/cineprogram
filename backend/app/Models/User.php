@@ -19,7 +19,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
-    protected $fillable = ['name', 'phone', 'email', 'password', 'avatar_path', 'locale', 'phone_verified_at'];
+    protected $fillable = ['name', 'phone', 'email', 'password', 'avatar_path', 'locale', 'phone_verified_at', 'notification_prefs'];
 
     protected $hidden = ['password', 'remember_token', 'phone', 'email', 'is_super_admin'];
 
@@ -31,12 +31,13 @@ class User extends Authenticatable
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_super_admin' => 'boolean',
+            'notification_prefs' => 'array',
         ];
     }
 
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->avatar_path ? Storage::disk(config('filesystems.default'))->url($this->avatar_path) : null;
+        return $this->avatar_path ? Storage::disk(config('cineprogram.avatar_disk'))->url($this->avatar_path) : null;
     }
 
     public function tenants(): BelongsToMany

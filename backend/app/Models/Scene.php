@@ -21,6 +21,7 @@ class Scene extends Model
         return ['pages' => 'float'];
     }
 
+    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
     public function location(): BelongsTo { return $this->belongsTo(Location::class); }
     public function cast(): BelongsToMany { return $this->belongsToMany(CastMember::class, "scene_cast"); }
     public function elements(): HasMany { return $this->hasMany(BreakdownElement::class); }

@@ -21,6 +21,7 @@ class Ticket extends Model
         return ['resolved_at' => 'datetime'];
     }
 
+    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
     public function unit(): BelongsTo { return $this->belongsTo(Unit::class); }
     public function targetUnit(): BelongsTo { return $this->belongsTo(Unit::class, "target_unit_id"); }
     public function author(): BelongsTo { return $this->belongsTo(ProjectMember::class, "author_id"); }

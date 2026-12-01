@@ -21,6 +21,7 @@ class Report extends Model
         return ['urgent' => 'boolean'];
     }
 
+    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
     public function unit(): BelongsTo { return $this->belongsTo(Unit::class); }
     public function author(): BelongsTo { return $this->belongsTo(ProjectMember::class, "author_id"); }
     public function approval(): \Illuminate\Database\Eloquent\Relations\MorphOne { return $this->morphOne(Approval::class, "approvable")->latestOfMany(); }

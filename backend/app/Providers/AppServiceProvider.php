@@ -19,7 +19,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(TenantContext::class);
+        $this->app->scoped(TenantContext::class);
+        $this->app->scoped(\App\Services\Projects\ProjectGate::class);
 
         $this->app->bind(SmsGateway::class, fn () => config('cineprogram.sms.driver') === 'smsir'
             ? new SmsIrGateway(config('cineprogram.sms.smsir'))
@@ -57,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
             'module_record' => \App\Models\ModuleRecord::class,
             'script_version' => \App\Models\ScriptVersion::class,
             'tenant' => \App\Models\Tenant::class,
+            'expense' => \App\Models\Expense::class,
         ]);
     }
 }

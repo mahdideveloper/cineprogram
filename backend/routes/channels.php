@@ -1,7 +1,25 @@
 <?php
 
+use App\Models\Conversation;
+use App\Models\ConversationMember;
+use App\Models\ProjectMember;
 use Illuminate\Support\Facades\Broadcast;
 
-Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (string) $user->id === (string) $id;
+Broadcast::channel('App.Models.User.{id}', fn ($user, $id) => (int) $user->id === (int) $id);
+
+Broadcast::channel('conversation.{id}', function ($user, $id) {
+    $c = Conversation::withoutGlobalScopes()->find($id);
+    if (! $c) {
+        return false;
+    }
+    $memberIds = ProjectMember::withoutGlobalScopes()->where('project_id', $c->project_id)->where('user_id', $user->id)->pluck('id');
+
+    return ConversationMember::where('conversation_id', $c->id)->whereIn('member_id', $memberIds)->exists();
+});
+
+// Live map of call times for a shoot day: planners, producers and unit heads.
+Broadcast::channel('shoot-day.{id}', function ($user, $id) {
+    $day = \App\Models\ShootDay::withoutGlobalScopes()->find($id);
+
+    return $day && ProjectMember::withoutGlobalScopes()->where('project_id', $day->project_id)->where('user_id', $user->id)->where(fn ($q) => $q->where('level', 1)->orWhereIn('access_role', \App\Support\ProjectAccess::CALL_TIME_ALL))->exists();
 });

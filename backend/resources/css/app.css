@@ -1,9 +1,77 @@
 @import 'tailwindcss';
+@import '@fontsource/vazirmatn/300.css';
+@import '@fontsource/vazirmatn/400.css';
+@import '@fontsource/vazirmatn/500.css';
+@import '@fontsource/vazirmatn/700.css';
+@import '@fontsource/vazirmatn/900.css';
+@import 'leaflet/dist/leaflet.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../js/**/*.vue';
+@source '../views/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
+    --color-ink-950: #07070c;
+    --color-ink-900: #0c0c14;
+    --color-ink-850: #11111b;
+    --color-ink-800: #161623;
+    --color-ink-700: #1f1f30;
+    --color-ink-600: #2b2b40;
+    --color-ink-500: #45455e;
+    --color-ink-400: #6e6e8a;
+    --color-ink-300: #9d9db6;
+    --color-ink-200: #c9c9da;
+    --color-ink-100: #ececf4;
+    --color-gold-100: #fff1dc;
+    --color-gold-200: #ffe2b5;
+    --color-gold-300: #ffd08a;
+    --color-gold-400: #ffb547;
+    --color-gold-500: #f59e0b;
+    --color-rose-400: #ff4f8b;
+    --color-violet-400: #8b7bff;
+    --color-cyan-400: #3fd5ff;
+    --animate-float: float 7s ease-in-out infinite;
+    --animate-shine: shine 3s linear infinite;
+}
+
+@keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+@keyframes shine { to { background-position: 200% center } }
+
+@layer base {
+    html { color-scheme: dark; }
+    body { @apply bg-ink-950 text-ink-100 font-sans; font-feature-settings: 'ss01'; }
+    ::selection { background: rgb(255 181 71 / .35); }
+    * { scrollbar-width: thin; scrollbar-color: var(--color-ink-600) transparent; }
+    input, select, textarea { font: inherit; }
+}
+
+@layer components {
+    .glass { @apply rounded-2xl border border-white/[.07] bg-white/[.035] backdrop-blur-xl; box-shadow: 0 1px 0 0 rgb(255 255 255 / .04) inset, 0 20px 50px -20px rgb(0 0 0 / .6); }
+    .glass-strong { @apply rounded-2xl border border-white/10 bg-ink-850/80 backdrop-blur-2xl; }
+    .text-gradient { background: linear-gradient(100deg, var(--color-gold-300), var(--color-gold-400) 30%, var(--color-rose-400) 70%, var(--color-violet-400)); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .btn, .btn-primary, .btn-ghost, .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition duration-200 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none; }
+    .btn-primary { @apply text-ink-950; background: linear-gradient(135deg, var(--color-gold-300), var(--color-gold-400) 45%, #ff8a5b); box-shadow: 0 10px 30px -10px rgb(255 160 60 / .55); }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-ghost { @apply border border-white/10 bg-white/[.04] text-ink-100 hover:bg-white/[.08] hover:border-white/20; }
+    .btn-danger { @apply bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25; }
+    .btn-sm { @apply px-3 py-1.5 text-xs rounded-lg; }
+    .input { @apply w-full rounded-xl border border-white/10 bg-ink-900/70 px-3.5 py-2.5 text-sm text-ink-100 placeholder:text-ink-400 outline-none transition focus:border-gold-400/60 focus:ring-4 focus:ring-gold-400/10; }
+    .label { @apply mb-1.5 block text-xs font-medium text-ink-300; }
+    .chip { @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-ink-200; }
+    .table-cine { @apply w-full text-sm; }
+    .table-cine th { @apply px-3 py-2 text-start text-xs font-medium text-ink-400 border-b border-white/5; }
+    .table-cine td { @apply px-3 py-2.5 border-b border-white/[.04]; }
+    .table-cine tr:hover td { @apply bg-white/[.02]; }
+    .grain::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .035; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .tilt { transform-style: preserve-3d; transition: transform .3s ease; }
+}
+
+.leaflet-container { background: #0c0c14; font-family: inherit; border-radius: 1rem; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #161623; color: #ececf4; }
+@media print {
+    body { background: #fff !important; color: #000 !important; }
+    .no-print { display: none !important; }
+    .print-sheet { color: #000 !important; background: #fff !important; }
 }
