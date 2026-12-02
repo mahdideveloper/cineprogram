@@ -17,7 +17,13 @@ class AuthController extends Controller
         $data = $request->validate(['phone' => ['required', new IranMobile]]);
         $otp->request($data['phone']);
 
-        return response()->json(['message' => 'کد ورود ارسال شد.', 'ttl' => config('cineprogram.otp.ttl_minutes') * 60]);
+        $res = ['message' => 'کد ورود ارسال شد.', 'ttl' => config('cineprogram.otp.ttl_minutes') * 60];
+        // Local development without an SMS account: return the code so the app can log in.
+        if (app()->isLocal() && config('cineprogram.sms.driver') === 'log' && ($last = end(\App\Services\Sms\LogSmsGateway::$sent))) {
+            $res['dev_code'] = preg_replace('/\D/', '', $last['text']);
+        }
+
+        return response()->json($res);
     }
 
     public function verify(Request $request, OtpService $otp): JsonResponse
