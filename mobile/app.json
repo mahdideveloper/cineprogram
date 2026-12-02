@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "سینه‌پروگرام",
+    "slug": "cineprogram",
+    "scheme": "cineprogram",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#07070c",
+    "extra": {
+      "apiUrl": "http://10.0.2.2:8000/api/v1",
+      "eas": {
+        "projectId": ""
+      }
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ir.cineprogram.app",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "location",
+          "fetch",
+          "remote-notification"
+        ]
+      }
+    },
+    "android": {
+      "package": "ir.cineprogram.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#07070c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "سینه‌پروگرام فقط در بازه‌ی آفیش شما و تا رسیدن به لوکیشن، موقعیتتان را برای سرپرست ارسال می‌کند.",
+          "locationWhenInUsePermission": "برای ثبت رسیدن شما به لوکیشن فیلمبرداری.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#ffb547"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
