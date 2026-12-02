@@ -148,6 +148,32 @@ class DemoSeeder extends Seeder
             Task::create($base + ['unit_id' => $art->id, 'board_column_id' => $cols[$c]->id, 'title' => $title, 'assignee_id' => $this->member('09120000015')->id, 'due_on' => now()->addDays($i + 1), 'sort' => $i, 'on_gantt' => true, 'starts_on' => now()->subDays(3 - $i)]);
         }
 
+        // Gantt: phase dates, a dependency chain (critical path) and milestones; one pre-production sprint.
+        $ph = $p->phases()->get()->keyBy('key');
+        $ph['pre']->update(['starts_on' => now()->subDays(40), 'ends_on' => now()->addDays(1)]);
+        $ph['production']->update(['starts_on' => now()->addDays(2), 'ends_on' => now()->addDays(14)]);
+        $ph['post']->update(['starts_on' => now()->addDays(15), 'ends_on' => now()->addDays(75)]);
+        $ph['release']->update(['starts_on' => now()->addDays(76), 'ends_on' => now()->addDays(110)]);
+        $g = fn ($phase, $unit, $title, $from, $to, $progress = 0, $milestone = false) => Task::create($base + ['phase_id' => $ph[$phase]->id, 'unit_id' => $p->units()->where('key', $unit)->value('id'), 'title' => $title, 'starts_on' => now()->addDays($from), 'due_on' => now()->addDays($to), 'progress' => $progress, 'is_milestone' => $milestone, 'on_gantt' => true]);
+        Task::where('project_id', $p->id)->whereNotNull('board_column_id')->update(['phase_id' => $ph['pre']->id]);
+        $t1 = $g('pre', 'writing', 'قفل نسخه‌ی نهایی فیلمنامه', -40, -25, 100);
+        $t2 = $g('pre', 'casting', 'انتخاب بازیگران اصلی', -24, -10, 100);
+        $t3 = $g('pre', 'locations', 'قطعی‌کردن لوکیشن‌ها و مجوزها', -20, -3, 90);
+        $t4 = $g('pre', 'directing', 'دکوپاژ و استوری‌بورد', -12, 0, 70);
+        $t5 = $g('pre', 'producing', 'شروع فیلمبرداری', 2, 2, 0, true);
+        $t6 = $g('production', 'camera', 'فیلمبرداری اصلی', 2, 14, 0);
+        $t7 = $g('post', 'editing', 'تدوین نسخه‌ی اول', 15, 45);
+        $t8 = $g('post', 'color', 'اصلاح رنگ', 46, 58);
+        $t9 = $g('post', 'post_sound', 'صداگذاری و میکس', 46, 70);
+        $t10 = $g('release', 'distribution', 'نمایش در جشنواره', 80, 80, 0, true);
+        foreach ([[$t2, $t1], [$t3, $t1], [$t4, $t2], [$t5, $t3], [$t5, $t4], [$t6, $t5], [$t7, $t6], [$t8, $t7], [$t9, $t7], [$t10, $t9]] as [$a, $b]) {
+            $a->dependsOn()->attach($b->id);
+        }
+        $sprint = \App\Models\Sprint::create($base + ['title' => 'اسپرینت ۳ — آماده‌سازی نهایی', 'goal' => 'همه‌چیز برای روز اول فیلمبرداری آماده باشد', 'starts_on' => now()->subDays(9), 'ends_on' => now()->addDays(2), 'status' => 'active']);
+        foreach ([['تست گریم شخصیت منصور', 5, 6], ['روخوانی با بازیگران', 3, 4], ['تست لنز و نور', 5, 2], ['هماهنگی ترابری روز اول', 2, null], ['بیمه‌ی عوامل', 3, null], ['چک‌لیست ایمنی ساحل', 2, null]] as $i => [$title, $pts, $doneAgo]) {
+            Task::create($base + ['sprint_id' => $sprint->id, 'title' => $title, 'points' => $pts, 'progress' => $doneAgo ? 100 : 0, 'completed_at' => $doneAgo ? now()->subDays($doneAgo) : null, 'sort' => $i]);
+        }
+
         $lines = collect([['دکور و صحنه', 'art', 600000000], ['تجهیزات فیلمبرداری', 'camera', 900000000], ['لوکیشن', 'locations', 300000000], ['دستمزد بازیگران', 'cast', 2500000000]])
             ->map(fn ($l) => BudgetLine::create($base + ['title' => $l[0], 'unit_id' => $p->units()->where('key', $l[1])->value('id'), 'planned' => $l[2]]));
         Expense::create($base + ['unit_id' => $art->id, 'budget_line_id' => $lines[0]->id, 'requested_by' => $this->member('09120000006')->id, 'title' => 'چوب و رنگ دکور', 'amount' => 85000000, 'status' => 'approved', 'spent_on' => now()->subDays(4)]);
