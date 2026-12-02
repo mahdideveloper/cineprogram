@@ -6,14 +6,15 @@ use App\Events\CallTimeUpdated;
 use App\Models\CallTime;
 use App\Models\CallTimeReminder;
 use App\Models\Location;
+use App\Models\Message;
 use App\Models\ProjectMember;
 use App\Models\ShootDay;
+use App\Models\Tenant;
 use App\Services\Messaging\ConversationService;
 use App\Services\Notify\Notifier;
 use App\Support\ProjectAccess;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -199,7 +200,7 @@ class CallTimeService
                 if (! $ct || $ct->arrived_at) {
                     return;
                 }
-                $this->tenant->run(\App\Models\Tenant::find($ct->tenant_id), function () use ($r, $ct, &$sent) {
+                $this->tenant->run(Tenant::find($ct->tenant_id), function () use ($r, $ct, &$sent) {
                     $ct->load('member.user', 'shootDay.project', 'shootDay.location', 'location');
                     $this->sendReminder($r, $ct);
                     $sent++;
@@ -210,7 +211,7 @@ class CallTimeService
         CallTime::withoutGlobalScopes()->whereNull('arrived_at')->whereNotIn('status', ['absent'])->where('call_at', '<=', now())->where('call_at', '>=', now()->subDay())
             ->with(['shootDay' => fn ($q) => $q->withoutGlobalScopes()])->get()
             ->each(function (CallTime $ct) use (&$flagged) {
-                $this->tenant->run(\App\Models\Tenant::find($ct->tenant_id), function () use ($ct, &$flagged) {
+                $this->tenant->run(Tenant::find($ct->tenant_id), function () use ($ct, &$flagged) {
                     $ct->load('member.user', 'shootDay.project');
                     $p = $ct->shootDay->project;
                     if ($ct->status !== 'late' && now()->gte($ct->call_at->copy()->addMinutes((int) $p->setting('late_after_minutes')))) {
@@ -232,7 +233,7 @@ class CallTimeService
         CallTime::withoutGlobalScopes()->whereNull('arrived_at')->where('gps_off_warned', false)->whereNotNull('last_ping_at')
             ->where('last_ping_at', '<', now()->subMinutes(10))->where('call_at', '>', now()->subHours(3))->get()
             ->each(function (CallTime $ct) {
-                $this->tenant->run(\App\Models\Tenant::find($ct->tenant_id), function () use ($ct) {
+                $this->tenant->run(Tenant::find($ct->tenant_id), function () use ($ct) {
                     $ct->load('member.user', 'shootDay.project');
                     if ($this->isTracking($ct)) {
                         $ct->update(['gps_off_warned' => true]);
@@ -280,7 +281,7 @@ class CallTimeService
             return null;
         }
         $c = app(ConversationService::class)->direct($setter, $ct->member);
-        $m = \App\Models\Message::create(['tenant_id' => $ct->tenant_id, 'conversation_id' => $c->id, 'sender_id' => $setter->id, 'kind' => 'system', 'body' => $text]);
+        $m = Message::create(['tenant_id' => $ct->tenant_id, 'conversation_id' => $c->id, 'sender_id' => $setter->id, 'kind' => 'system', 'body' => $text]);
 
         return $m->id;
     }

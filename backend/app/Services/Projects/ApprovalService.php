@@ -39,7 +39,7 @@ class ApprovalService
 
             $this->buildSteps($approval, $requester, $type, $urgent);
 
-            return $approval->load('steps');
+            return $approval->refresh()->load('steps');
         });
     }
 

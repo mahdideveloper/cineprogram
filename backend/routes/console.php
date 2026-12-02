@@ -2,7 +2,9 @@
 
 use App\Models\Export;
 use App\Services\Backup\ContractService;
+use App\Services\Backup\ExportService;
 use App\Services\Billing\BillingService;
+use App\Services\CallTimes\CallTimeService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -17,7 +19,7 @@ Artisan::command('cineprogram:contracts', function (ContractService $contracts) 
 
 Artisan::command('cineprogram:system-backup', function () {
     $export = Export::create(['kind' => 'system_backup']);
-    app(\App\Services\Backup\ExportService::class)->runSystem($export);
+    app(ExportService::class)->runSystem($export);
     $this->info('system backup: '.$export->fresh()->status.' '.$export->fresh()->path);
 })->purpose('Full logical backup of the platform (all workspaces and files).');
 
@@ -27,7 +29,7 @@ Schedule::command('cineprogram:system-backup')->dailyAt('03:00')->withoutOverlap
 Schedule::command('cineprogram:call-times')->everyMinute()->withoutOverlapping();
 Schedule::command('model:prune')->daily();
 
-Artisan::command('cineprogram:call-times', function (\App\Services\CallTimes\CallTimeService $service) {
+Artisan::command('cineprogram:call-times', function (CallTimeService $service) {
     $r = $service->tick();
     $this->info("reminders: {$r['reminders']}, late: {$r['late']}");
 })->purpose('Send due call-time reminders, re-sends and escalations; flag late and absent crew.');

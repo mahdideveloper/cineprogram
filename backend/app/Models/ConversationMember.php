@@ -4,9 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class ConversationMember extends Model
 {
@@ -17,6 +14,13 @@ class ConversationMember extends Model
         return ['is_admin' => 'boolean', 'muted_until' => 'datetime'];
     }
 
-    public function conversation(): BelongsTo { return $this->belongsTo(Conversation::class); }
-    public function member(): BelongsTo { return $this->belongsTo(ProjectMember::class); }
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(Conversation::class);
+    }
+
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class);
+    }
 }

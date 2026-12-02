@@ -17,12 +17,35 @@ class ProjectMember extends Model
 
     protected $fillable = ['tenant_id', 'project_id', 'user_id', 'unit_id', 'sub_group_id', 'project_role_id', 'supervisor_id', 'access_role', 'level', 'title'];
 
-    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function unit(): BelongsTo { return $this->belongsTo(Unit::class); }
-    public function subGroup(): BelongsTo { return $this->belongsTo(SubGroup::class); }
-    public function role(): BelongsTo { return $this->belongsTo(ProjectRole::class, 'project_role_id'); }
-    public function supervisor(): BelongsTo { return $this->belongsTo(ProjectMember::class, 'supervisor_id'); }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
+    public function subGroup(): BelongsTo
+    {
+        return $this->belongsTo(SubGroup::class);
+    }
+
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(ProjectRole::class, 'project_role_id');
+    }
+
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'supervisor_id');
+    }
 
     public function is(...$roles): bool
     {

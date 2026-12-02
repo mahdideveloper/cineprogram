@@ -5,10 +5,6 @@ namespace App\Models;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
-
 
 class TicketMessage extends Model
 {
@@ -21,5 +17,8 @@ class TicketMessage extends Model
         return [];
     }
 
-    public function author(): BelongsTo { return $this->belongsTo(ProjectMember::class, "author_id"); }
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'author_id');
+    }
 }

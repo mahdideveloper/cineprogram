@@ -2,13 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\IsLinkTarget;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
-use App\Models\Concerns\IsLinkTarget;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ShootDay extends Model
 {
@@ -21,9 +20,28 @@ class ShootDay extends Model
         return ['date' => 'date', 'published_at' => 'datetime'];
     }
 
-    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
-    public function location(): BelongsTo { return $this->belongsTo(Location::class); }
-    public function strips(): HasMany { return $this->hasMany(Strip::class)->orderBy("sort"); }
-    public function callTimes(): HasMany { return $this->hasMany(CallTime::class); }
-    public function report(): \Illuminate\Database\Eloquent\Relations\HasOne { return $this->hasOne(DailyProductionReport::class); }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
+    }
+
+    public function strips(): HasMany
+    {
+        return $this->hasMany(Strip::class)->orderBy('sort');
+    }
+
+    public function callTimes(): HasMany
+    {
+        return $this->hasMany(CallTime::class);
+    }
+
+    public function report(): HasOne
+    {
+        return $this->hasOne(DailyProductionReport::class);
+    }
 }

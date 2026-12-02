@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Project;
 
 use App\Models\Board;
+use App\Models\Conversation;
 use App\Models\Media;
 use App\Models\ModuleRecord;
 use App\Models\Project;
@@ -12,6 +13,7 @@ use App\Models\Ticket;
 use App\Models\Unit;
 use App\Services\Media\MediaService;
 use App\Services\Messaging\ConversationService;
+use App\Support\ProjectAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -73,13 +75,13 @@ class UnitController extends ProjectScopedController
     }
 
     /** Anyone allowed to open the unit (its members, producer, PM, director for creative units) gets a seat in its chat. */
-    private function unitChat(Project $project, Unit $unit): \App\Models\Conversation
+    private function unitChat(Project $project, Unit $unit): Conversation
     {
         $chats = app(ConversationService::class);
         $conversation = $chats->unitConversation($unit);
         $me = $this->gate()->membershipForUnit(request()->user(), $project, $unit->id);
         if ($me && ! $chats->seat(request()->user(), $conversation)) {
-            $chats->join($conversation, $me, $me->is(...\App\Support\ProjectAccess::MANAGE));
+            $chats->join($conversation, $me, $me->is(...ProjectAccess::MANAGE));
         }
 
         return $conversation;

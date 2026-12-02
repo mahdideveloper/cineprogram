@@ -10,7 +10,8 @@ const revColors = { white: '#f4f4f5', blue: '#60a5fa', pink: '#f9a8d4', yellow: 
 // Screenplay-ish formatting: sluglines, character cues (short lines followed by dialogue), transitions.
 const lines = computed(() => (props.version.content || '').split(/\r?\n/).map((t) => {
     const s = t.trim();
-    if (/^(\d+[\.\-)]?\s*)?(داخلی|خارجی|INT\.?|EXT\.?|I\/E)/i.test(s)) return { t: s, k: 'slug' };
+    if (!s) return { t: '', k: 'blank' };
+    if (/^([\d۰-۹]+[\.\-)]?\s*)?(داخلی|خارجی|INT\.?|EXT\.?|I\/E)/i.test(s)) return { t: s, k: 'slug' };
     if (/^(کات به|برش به|CUT TO|FADE)/i.test(s)) return { t: s, k: 'trans' };
     if (/^\(.*\)$/.test(s)) return { t: s, k: 'paren' };
     if (s && s.length < 28 && !/[.!؟?،:]$/.test(s) && (s === s.toUpperCase() || !/\s.*\s.*\s/.test(s))) return { t: s, k: 'cue' };

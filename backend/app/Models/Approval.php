@@ -19,11 +19,30 @@ class Approval extends Model
         return ['urgent' => 'boolean', 'resolved_at' => 'datetime'];
     }
 
-    public function approvable(): MorphTo { return $this->morphTo(); }
-    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
-    public function requester(): BelongsTo { return $this->belongsTo(ProjectMember::class, 'requester_id'); }
-    public function requestType(): BelongsTo { return $this->belongsTo(RequestType::class); }
-    public function steps(): HasMany { return $this->hasMany(ApprovalStep::class)->orderBy('sequence'); }
+    public function approvable(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'requester_id');
+    }
+
+    public function requestType(): BelongsTo
+    {
+        return $this->belongsTo(RequestType::class);
+    }
+
+    public function steps(): HasMany
+    {
+        return $this->hasMany(ApprovalStep::class)->orderBy('sequence');
+    }
 
     public function currentStep(): ?ApprovalStep
     {

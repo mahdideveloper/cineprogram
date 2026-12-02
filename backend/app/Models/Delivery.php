@@ -14,5 +14,8 @@ class Delivery extends Model
         return ['delivered_at' => 'datetime', 'seen_at' => 'datetime'];
     }
 
-    public function subject(): MorphTo { return $this->morphTo(); }
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
+    }
 }

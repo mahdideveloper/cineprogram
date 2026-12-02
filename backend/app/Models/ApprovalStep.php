@@ -17,6 +17,13 @@ class ApprovalStep extends Model
         return ['acted_at' => 'datetime'];
     }
 
-    public function approval(): BelongsTo { return $this->belongsTo(Approval::class); }
-    public function approver(): BelongsTo { return $this->belongsTo(ProjectMember::class, 'approver_id'); }
+    public function approval(): BelongsTo
+    {
+        return $this->belongsTo(Approval::class);
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'approver_id');
+    }
 }

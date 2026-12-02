@@ -29,7 +29,8 @@ class ScriptParser
                 $heading = trim(preg_replace('/[\-–]\s*(روز|شب|سحر|غروب|DAY|NIGHT|DAWN|DUSK)\s*$/iu', '', $m[3]));
                 $tod = preg_match('/(شب|NIGHT)\s*$/iu', $m[3]) ? 'night' : (preg_match('/(سحر|DAWN)\s*$/iu', $m[3]) ? 'dawn' : (preg_match('/(غروب|DUSK)\s*$/iu', $m[3]) ? 'dusk' : 'day'));
                 $ie = preg_match('/^(داخلی\/خارجی|INT\.?\/EXT|I\/E)/iu', $m[2]) ? 'int_ext' : (preg_match('/^(خارجی|EXT)/iu', $m[2]) ? 'ext' : 'int');
-                $scenes[] = $current = ['number' => $m[1] ?: (string) $n, 'heading' => trim($heading, " .-–"), 'int_ext' => $ie, 'day_night' => $tod, 'lines' => 0];
+                $scenes[] = $current = ['number' => $m[1] ?: (string) $n, 'heading' => trim($heading, ' .-–'), 'int_ext' => $ie, 'day_night' => $tod, 'lines' => 0];
+
                 continue;
             }
             if ($current !== null) {

@@ -19,5 +19,8 @@ class Invitation extends Model
         return ['accepted_at' => 'datetime'];
     }
 
-    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
 }

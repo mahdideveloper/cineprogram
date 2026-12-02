@@ -2,12 +2,32 @@
 
 namespace App\Providers;
 
+use App\Models\Approval;
+use App\Models\CallTime;
+use App\Models\CastMember;
+use App\Models\Expense;
+use App\Models\Location;
+use App\Models\Media;
+use App\Models\Message;
+use App\Models\ModuleRecord;
+use App\Models\Project;
+use App\Models\ProjectMember;
+use App\Models\Report;
+use App\Models\Scene;
+use App\Models\ScriptVersion;
+use App\Models\ShootDay;
+use App\Models\Task;
+use App\Models\Tenant;
+use App\Models\Ticket;
+use App\Models\Unit;
+use App\Models\User;
 use App\Services\Notify\ExpoPushGateway;
 use App\Services\Notify\LogPushGateway;
 use App\Services\Notify\PushGateway;
 use App\Services\Payments\FakePaymentGateway;
 use App\Services\Payments\PaymentGateway;
 use App\Services\Payments\ZibalGateway;
+use App\Services\Projects\ProjectGate;
 use App\Services\Sms\LogSmsGateway;
 use App\Services\Sms\SmsGateway;
 use App\Services\Sms\SmsIrGateway;
@@ -20,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
-        $this->app->scoped(\App\Services\Projects\ProjectGate::class);
+        $this->app->scoped(ProjectGate::class);
 
         $this->app->bind(SmsGateway::class, fn () => config('cineprogram.sms.driver') === 'smsir'
             ? new SmsIrGateway(config('cineprogram.sms.smsir'))
@@ -40,25 +60,25 @@ class AppServiceProvider extends ServiceProvider
 
         // Short, stable names in polymorphic columns (approvals, links, media, comments).
         Relation::enforceMorphMap([
-            'user' => \App\Models\User::class,
-            'project' => \App\Models\Project::class,
-            'unit' => \App\Models\Unit::class,
-            'member' => \App\Models\ProjectMember::class,
-            'report' => \App\Models\Report::class,
-            'ticket' => \App\Models\Ticket::class,
-            'media' => \App\Models\Media::class,
-            'location' => \App\Models\Location::class,
-            'scene' => \App\Models\Scene::class,
-            'cast' => \App\Models\CastMember::class,
-            'shoot_day' => \App\Models\ShootDay::class,
-            'message' => \App\Models\Message::class,
-            'approval' => \App\Models\Approval::class,
-            'call_time' => \App\Models\CallTime::class,
-            'task' => \App\Models\Task::class,
-            'module_record' => \App\Models\ModuleRecord::class,
-            'script_version' => \App\Models\ScriptVersion::class,
-            'tenant' => \App\Models\Tenant::class,
-            'expense' => \App\Models\Expense::class,
+            'user' => User::class,
+            'project' => Project::class,
+            'unit' => Unit::class,
+            'member' => ProjectMember::class,
+            'report' => Report::class,
+            'ticket' => Ticket::class,
+            'media' => Media::class,
+            'location' => Location::class,
+            'scene' => Scene::class,
+            'cast' => CastMember::class,
+            'shoot_day' => ShootDay::class,
+            'message' => Message::class,
+            'approval' => Approval::class,
+            'call_time' => CallTime::class,
+            'task' => Task::class,
+            'module_record' => ModuleRecord::class,
+            'script_version' => ScriptVersion::class,
+            'tenant' => Tenant::class,
+            'expense' => Expense::class,
         ]);
     }
 }

@@ -1,0 +1,34 @@
+name: Test & deploy
+
+on:
+  push:
+    branches: [claude/project-thread-fcbfxh, main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, zip, gd, exif, pdo_sqlite, bcmath' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env && php artisan key:generate
+      - run: php artisan test
+
+  deploy:
+    needs: test
+    # Runs only when the server secrets are configured in the repository settings.
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: bash /opt/cineprogram/deploy/deploy.sh

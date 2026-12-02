@@ -4,11 +4,7 @@ namespace App\Models;
 
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-
 
 class Linkable extends Model
 {
@@ -21,6 +17,13 @@ class Linkable extends Model
         return [];
     }
 
-    public function source(): MorphTo { return $this->morphTo(); }
-    public function target(): MorphTo { return $this->morphTo(); }
+    public function source(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function target(): MorphTo
+    {
+        return $this->morphTo();
+    }
 }

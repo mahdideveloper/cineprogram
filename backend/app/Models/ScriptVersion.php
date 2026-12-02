@@ -2,13 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasProjectExtras;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
-use App\Models\Concerns\HasProjectExtras;
 
 class ScriptVersion extends Model
 {
@@ -21,7 +18,18 @@ class ScriptVersion extends Model
         return ['is_locked' => 'boolean'];
     }
 
-    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
-    public function file(): BelongsTo { return $this->belongsTo(Media::class, 'media_id'); }
-    public function author(): BelongsTo { return $this->belongsTo(ProjectMember::class, 'created_by'); }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function file(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'media_id');
+    }
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'created_by');
+    }
 }

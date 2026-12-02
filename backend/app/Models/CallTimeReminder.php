@@ -5,9 +5,6 @@ namespace App\Models;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class CallTimeReminder extends Model
 {
@@ -20,5 +17,8 @@ class CallTimeReminder extends Model
         return ['channels' => 'array', 'due_at' => 'datetime', 'sent_at' => 'datetime'];
     }
 
-    public function callTime(): BelongsTo { return $this->belongsTo(CallTime::class); }
+    public function callTime(): BelongsTo
+    {
+        return $this->belongsTo(CallTime::class);
+    }
 }

@@ -5,9 +5,7 @@ namespace App\Models;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class Sprint extends Model
 {
@@ -20,6 +18,13 @@ class Sprint extends Model
         return ['starts_on' => 'date', 'ends_on' => 'date'];
     }
 
-    public function project(): BelongsTo { return $this->belongsTo(Project::class); }
-    public function tasks(): HasMany { return $this->hasMany(Task::class); }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
+    }
 }

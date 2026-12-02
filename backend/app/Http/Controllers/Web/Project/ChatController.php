@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Project;
 use App\Events\MessagePosted;
 use App\Models\Conversation;
 use App\Models\ConversationMember;
+use App\Models\Media;
 use App\Models\Message;
 use App\Models\Project;
 use App\Models\Ticket;
@@ -101,7 +102,7 @@ class ChatController extends ProjectScopedController
         $files = $request->file('files') ?? [];
         $kind = 'text';
         if ($files) {
-            $first = \App\Models\Media::kindFromMime($files[0]->getMimeType() ?? '');
+            $first = Media::kindFromMime($files[0]->getMimeType() ?? '');
             $kind = $request->boolean('voice') ? 'voice' : ($first === 'audio' ? 'voice' : $first);
         }
 

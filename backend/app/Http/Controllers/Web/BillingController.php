@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Plan;
+use App\Models\Tenant;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\FeatureGate;
 use App\Support\Tenancy\TenantContext;
@@ -15,7 +16,7 @@ use Inertia\Response;
 
 class BillingController extends Controller
 {
-    private function owner(Request $request, TenantContext $ctx): \App\Models\Tenant
+    private function owner(Request $request, TenantContext $ctx): Tenant
     {
         $tenant = $ctx->get();
         abort_unless(in_array($request->user()->tenantRole($tenant), ['owner', 'admin'], true) || $request->user()->is_super_admin, 403, 'فقط مالک فضای کاری.');

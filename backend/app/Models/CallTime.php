@@ -5,9 +5,8 @@ namespace App\Models;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CallTime extends Model
 {
@@ -20,11 +19,38 @@ class CallTime extends Model
         return ['call_at' => 'datetime', 'confirmed_at' => 'datetime', 'arrived_at' => 'datetime', 'last_ping_at' => 'datetime', 'escalated_at' => 'datetime', 'gps_off_warned' => 'boolean'];
     }
 
-    public function shootDay(): BelongsTo { return $this->belongsTo(ShootDay::class); }
-    public function member(): BelongsTo { return $this->belongsTo(ProjectMember::class); }
-    public function setter(): BelongsTo { return $this->belongsTo(ProjectMember::class, 'set_by'); }
-    public function location(): BelongsTo { return $this->belongsTo(Location::class); }
-    public function pings(): HasMany { return $this->hasMany(LocationPing::class); }
-    public function lastPing(): \Illuminate\Database\Eloquent\Relations\HasOne { return $this->hasOne(LocationPing::class)->latestOfMany('recorded_at'); }
-    public function reminders(): HasMany { return $this->hasMany(CallTimeReminder::class); }
+    public function shootDay(): BelongsTo
+    {
+        return $this->belongsTo(ShootDay::class);
+    }
+
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class);
+    }
+
+    public function setter(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'set_by');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
+    }
+
+    public function pings(): HasMany
+    {
+        return $this->hasMany(LocationPing::class);
+    }
+
+    public function lastPing(): HasOne
+    {
+        return $this->hasOne(LocationPing::class)->latestOfMany('recorded_at');
+    }
+
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(CallTimeReminder::class);
+    }
 }

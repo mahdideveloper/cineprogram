@@ -5,10 +5,7 @@ namespace App\Models;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-
 
 class Comment extends Model
 {
@@ -21,6 +18,13 @@ class Comment extends Model
         return ['mentions' => 'array'];
     }
 
-    public function commentable(): MorphTo { return $this->morphTo(); }
-    public function author(): BelongsTo { return $this->belongsTo(ProjectMember::class, "author_id"); }
+    public function commentable(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'author_id');
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Http\Controllers\Web\Project\KanbanController;
 use App\Models\Board;
 use App\Models\BudgetLine;
 use App\Models\CallTime;
@@ -15,6 +16,7 @@ use App\Models\Report;
 use App\Models\RequestType;
 use App\Models\Scene;
 use App\Models\ShootDay;
+use App\Models\Sprint;
 use App\Models\Strip;
 use App\Models\Task;
 use App\Models\Ticket;
@@ -120,6 +122,20 @@ class DemoSeeder extends Seeder
             'date' => now()->addDays($d)->toDateString(), 'day_number' => $d + 1, 'location_id' => $locs[$d % 3]->id,
             'general_call' => '07:00', 'wrap_estimate' => '19:00', 'status' => $d === 0 ? 'published' : 'planned', 'published_at' => $d === 0 ? now() : null,
         ]));
+        // Breakdown items and two script revisions.
+        $u = fn ($key) => $p->units()->where('key', $key)->value('id');
+        foreach ([
+            [0, 'props', 'سه دوربین آنالوگ دهه‌ی ۶۰', 3, 'art', 'sourcing'], [0, 'set_dressing', 'لامپ قرمز تاریک‌خانه', 1, 'art', 'ready'], [0, 'costume', 'جلیقه‌ی پشمی منصور', 1, 'costume', 'ready'],
+            [1, 'props', 'فنجان‌های چای استکانی', 4, 'art', 'ready'], [1, 'extras', 'مشتری‌های کافه', 8, 'directing', 'needed'],
+            [2, 'camera', 'دالی و ریل ساحلی', 1, 'camera', 'sourcing'], [2, 'sfx', 'دود و مه صبحگاهی', 1, 'sfx_stunts', 'needed'], [2, 'makeup', 'گریم پیری گلاره', 1, 'makeup', 'needed'],
+            [4, 'vehicle', 'آمبولانس قدیمی', 1, 'production_management', 'sourcing'], [7, 'vfx', 'آسمان پرستاره', 1, 'vfx', 'needed'],
+        ] as [$si, $cat, $name, $qty, $unit, $status]) {
+            \App\Models\BreakdownElement::create(['tenant_id' => $p->tenant_id, 'scene_id' => $scenes[$si]->id, 'category' => $cat, 'name' => $name, 'quantity' => $qty, 'unit_id' => $u($unit), 'status' => $status]);
+        }
+        $writer = $this->member('09120000002');
+        \App\Models\ScriptVersion::create($base + ['label' => 'نسخه‌ی اول', 'revision_color' => 'white', 'created_by' => $writer->id, 'change_notes' => 'نسخه‌ی اولیه برای روخوانی', 'content' => "۱. داخلی - خانه‌ی منصور - اتاق تاریک‌خانه - شب\n\nنور قرمز. منصور فیلم‌ها را در محلول تکان می‌دهد.\n\nمنصور\nاین آخرین قابه، گلاره.\n\nگلاره\n(آرام)\nهمیشه همینو می‌گی."]);
+        \App\Models\ScriptVersion::create($base + ['label' => 'بازنویسی دوم', 'revision_color' => 'blue', 'created_by' => $writer->id, 'change_notes' => 'سکانس ساحل به طلوع منتقل شد؛ دیالوگ‌های گلاره کوتاه‌تر شد.', 'content' => "۱. داخلی - خانه‌ی منصور - اتاق تاریک‌خانه - شب\n\nنور قرمز. منصور با دست‌های لرزان فیلم‌ها را در محلول تکان می‌دهد. روی دیوار، ردیفی از عکس‌های خیس.\n\nمنصور\nاین آخرین قابه، گلاره.\n\nگلاره\n(از پشت در)\nهمیشه همینو می‌گی.\n\nبرش به:\n\n۳. خارجی - ساحل - طلوع\n\nمه روی آب. منصور دوربین را روی سه‌پایه می‌گذارد."]);
+
         $scenes->each(fn ($s, $i) => Strip::create(['tenant_id' => $p->tenant_id, 'shoot_day_id' => $days[intdiv($i, 2)]->id, 'scene_id' => $s->id, 'sort' => $i % 2, 'estimated_minutes' => 150]));
 
         $p->members()->with('user')->get()->unique('user_id')->each(function ($m, $i) use ($days) {
@@ -142,7 +158,7 @@ class DemoSeeder extends Seeder
         Ticket::create($base + ['unit_id' => $camera->id, 'target_unit_id' => $p->units()->where('key', 'lighting')->value('id'), 'author_id' => $this->member('09120000005')->id, 'title' => 'هماهنگی نور شب ساحل', 'priority' => 'normal', 'status' => 'in_progress']);
 
         $board = Board::create($base + ['unit_id' => $art->id, 'title' => 'کانبان طراحی صحنه']);
-        \App\Http\Controllers\Web\Project\KanbanController::boardData($board);
+        KanbanController::boardData($board);
         $cols = $board->columns()->get();
         foreach ([['رنگ‌آمیزی دیوارهای حیاط', 0], ['ساخت قفسه‌های تاریک‌خانه', 1], ['اجاره‌ی مبلمان دهه‌ی ۶۰', 1], ['تأیید پالت رنگ با کارگردان', 2], ['طراحی پلان دکور', 3]] as $i => [$title, $c]) {
             Task::create($base + ['unit_id' => $art->id, 'board_column_id' => $cols[$c]->id, 'title' => $title, 'assignee_id' => $this->member('09120000015')->id, 'due_on' => now()->addDays($i + 1), 'sort' => $i, 'on_gantt' => true, 'starts_on' => now()->subDays(3 - $i)]);
@@ -169,7 +185,7 @@ class DemoSeeder extends Seeder
         foreach ([[$t2, $t1], [$t3, $t1], [$t4, $t2], [$t5, $t3], [$t5, $t4], [$t6, $t5], [$t7, $t6], [$t8, $t7], [$t9, $t7], [$t10, $t9]] as [$a, $b]) {
             $a->dependsOn()->attach($b->id);
         }
-        $sprint = \App\Models\Sprint::create($base + ['title' => 'اسپرینت ۳ — آماده‌سازی نهایی', 'goal' => 'همه‌چیز برای روز اول فیلمبرداری آماده باشد', 'starts_on' => now()->subDays(9), 'ends_on' => now()->addDays(2), 'status' => 'active']);
+        $sprint = Sprint::create($base + ['title' => 'اسپرینت ۳ — آماده‌سازی نهایی', 'goal' => 'همه‌چیز برای روز اول فیلمبرداری آماده باشد', 'starts_on' => now()->subDays(9), 'ends_on' => now()->addDays(2), 'status' => 'active']);
         foreach ([['تست گریم شخصیت منصور', 5, 6], ['روخوانی با بازیگران', 3, 4], ['تست لنز و نور', 5, 2], ['هماهنگی ترابری روز اول', 2, null], ['بیمه‌ی عوامل', 3, null], ['چک‌لیست ایمنی ساحل', 2, null]] as $i => [$title, $pts, $doneAgo]) {
             Task::create($base + ['sprint_id' => $sprint->id, 'title' => $title, 'points' => $pts, 'progress' => $doneAgo ? 100 : 0, 'completed_at' => $doneAgo ? now()->subDays($doneAgo) : null, 'sort' => $i]);
         }

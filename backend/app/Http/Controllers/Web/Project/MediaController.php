@@ -9,6 +9,7 @@ use App\Services\Media\MediaService;
 use App\Support\LinkResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Response as InertiaResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -62,7 +63,7 @@ class MediaController extends ProjectScopedController
         abort_unless($media->project_id === $project->id, 404);
         $me = $this->me($project, $media->unit_id);
         abort_unless($media->uploaded_by === $me->id || ($media->unit && $this->gate()->canManageUnit($request->user(), $media->unit)), 403);
-        \Illuminate\Support\Facades\Storage::disk($media->disk)->delete(array_filter([$media->path, $media->thumb_path]));
+        Storage::disk($media->disk)->delete(array_filter([$media->path, $media->thumb_path]));
         $media->delete();
 
         return back()->with('success', 'فایل حذف شد.');

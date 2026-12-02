@@ -6,14 +6,23 @@ namespace App\Support;
 final class ProjectAccess
 {
     public const PRODUCER = 'producer';
+
     public const DIRECTOR = 'director';
+
     public const PRODUCTION_MANAGER = 'production_manager';
+
     public const PLANNER = 'planner';
+
     public const ACCOUNTANT = 'accountant';
+
     public const UNIT_HEAD = 'unit_head';
+
     public const SUBGROUP_HEAD = 'subgroup_head';
+
     public const MEMBER = 'member';
+
     public const ACTOR = 'actor';
+
     public const GUEST = 'guest';
 
     public const LABELS = [

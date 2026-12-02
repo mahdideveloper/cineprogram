@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Web\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\IranMobile;
-use App\Services\Sms\LogSmsGateway;
 use App\Services\Auth\OtpService;
+use App\Services\Sms\LogSmsGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +49,11 @@ class OtpLoginController extends Controller
 
         if ($token = $request->session()->pull('invite_token')) {
             return redirect()->route('invitations.show', $token);
+        }
+
+        // A platform admin without a workspace of their own lands on the admin panel.
+        if ($user->is_super_admin && ! $user->tenants()->exists()) {
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         return redirect()->intended(route('dashboard'));

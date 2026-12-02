@@ -2,6 +2,7 @@
 
 namespace App\Services\Billing;
 
+use App\Models\Media;
 use App\Models\Plan;
 use App\Models\Project;
 use App\Models\Subscription;
@@ -70,7 +71,7 @@ class FeatureGate
         return [
             'projects' => Project::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereNull('deleted_at')->count(),
             'users' => $tenant->users()->count(),
-            'storage_mb' => (int) round(\App\Models\Media::withoutGlobalScopes()->where('tenant_id', $tenant->id)->sum('size') / 1048576),
+            'storage_mb' => (int) round(Media::withoutGlobalScopes()->where('tenant_id', $tenant->id)->sum('size') / 1048576),
         ];
     }
 }

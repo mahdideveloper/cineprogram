@@ -11,9 +11,20 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /** Media attachments, comments and links to film entities for activity models. */
 trait HasProjectExtras
 {
-    public function media(): MorphMany { return $this->morphMany(Media::class, 'mediable'); }
-    public function comments(): MorphMany { return $this->morphMany(Comment::class, 'commentable')->latest(); }
-    public function links(): MorphMany { return $this->morphMany(Linkable::class, 'source'); }
+    public function media(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable');
+    }
+
+    public function comments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable')->latest();
+    }
+
+    public function links(): MorphMany
+    {
+        return $this->morphMany(Linkable::class, 'source');
+    }
 
     /** @param array<int, array{type:string, id:int}> $targets */
     public function syncLinks(array $targets): void

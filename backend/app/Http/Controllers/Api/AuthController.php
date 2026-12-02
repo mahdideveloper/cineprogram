@@ -7,6 +7,7 @@ use App\Http\Resources\MeResource;
 use App\Models\Device;
 use App\Rules\IranMobile;
 use App\Services\Auth\OtpService;
+use App\Services\Sms\LogSmsGateway;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,7 +20,7 @@ class AuthController extends Controller
 
         $res = ['message' => 'کد ورود ارسال شد.', 'ttl' => config('cineprogram.otp.ttl_minutes') * 60];
         // Local development without an SMS account: return the code so the app can log in.
-        if (app()->isLocal() && config('cineprogram.sms.driver') === 'log' && ($last = end(\App\Services\Sms\LogSmsGateway::$sent))) {
+        if (app()->isLocal() && config('cineprogram.sms.driver') === 'log' && ($last = end(LogSmsGateway::$sent))) {
             $res['dev_code'] = preg_replace('/\D/', '', $last['text']);
         }
 
