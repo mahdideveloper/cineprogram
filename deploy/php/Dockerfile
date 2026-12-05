@@ -1,9 +1,15 @@
 # Cineprogram application image (php-fpm). Used by app, queue, scheduler and reverb services.
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY backend/composer.json backend/composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
+
 FROM node:22-alpine AS assets
 WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY backend/ ./
+COPY --from=vendor /app/vendor/tightenco/ziggy ./vendor/tightenco/ziggy
 RUN npm run build
 
 FROM php:8.3-fpm-alpine AS app
