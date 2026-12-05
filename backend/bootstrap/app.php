@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['web', 'auth', 'tenant']])
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind Caddy / nginx on the server: trust X-Forwarded-* so URLs and cookies are https.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->alias([
             'tenant' => ResolveTenant::class,

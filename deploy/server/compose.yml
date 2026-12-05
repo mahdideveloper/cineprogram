@@ -1,0 +1,75 @@
+# Cineprogram on the shared server (185.8.175.194) next to conureco / vadifilm.
+# No host ports: the existing Caddy proxy (network "web") reaches cineprogram-nginx:80 and handles TLS.
+# Install/update: bash /srv/sites/cineprogram/app/deploy/server/install.sh
+name: cineprogram
+
+x-app: &app
+  build: { context: ../.., dockerfile: deploy/php/Dockerfile }
+  image: cineprogram-app:latest
+  restart: unless-stopped
+  env_file: ../../backend/.env
+  volumes: [storage:/var/www/html/storage]
+  networks: [internal]
+  depends_on:
+    mysql: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  app:
+    <<: *app
+    environment: { ROLE: app }
+    volumes: [storage:/var/www/html/storage, public:/srv/public]
+    healthcheck: { test: ["CMD-SHELL", "php-fpm -t || exit 1"], interval: 30s, retries: 3 }
+
+  queue:
+    <<: *app
+    environment: { ROLE: worker }
+    command: php artisan queue:work --sleep=1 --tries=3 --max-time=3600 --timeout=900
+
+  scheduler:
+    <<: *app
+    environment: { ROLE: worker }
+    command: php artisan schedule:work
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    container_name: cineprogram-nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - public:/var/www/html/public:ro
+      - storage:/var/www/html/storage:ro
+    networks: [internal, web]
+    depends_on: [app]
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      TZ: Asia/Tehran
+    volumes: [mysql:/var/lib/mysql]
+    networks: [internal]
+    healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD --silent"], interval: 10s, retries: 12 }
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: [redis:/data]
+    networks: [internal]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, retries: 5 }
+
+networks:
+  internal: { name: cineprogram_internal }
+  web: { external: true }
+
+volumes:
+  storage:
+  public:
+  mysql:
+  redis:
