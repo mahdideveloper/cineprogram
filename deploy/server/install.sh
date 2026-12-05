@@ -33,6 +33,22 @@ if [ ! -f "$ENV" ]; then
   echo "Created $ENV with random secrets."
 fi
 
+# Redis through the pure-PHP client (no pecl download needed)
+grep -q '^REDIS_CLIENT=' "$ENV" && sed -i 's#^REDIS_CLIENT=.*#REDIS_CLIENT=predis#' "$ENV" || echo 'REDIS_CLIENT=predis' >> "$ENV"
+
+# Prebuilt vendor/ + public/build for this exact commit (built on GitHub, so the server needs no
+# composer/npm access abroad). Override with BUNDLE_URL=... if GitHub releases are unreachable.
+SHA=$(git rev-parse --short=12 HEAD)
+BUNDLE_URL=${BUNDLE_URL:-https://github.com/mahdideveloper/cineprogram/releases/download/bundle-$SHA/bundle.tar.gz}
+echo "Downloading bundle for $SHA…"
+TMP=$(mktemp)
+if ! curl -fL --retry 3 -o "$TMP" "$BUNDLE_URL"; then
+  echo "Bundle for commit $SHA not available yet ($BUNDLE_URL). Wait a few minutes and run again."; rm -f "$TMP"; exit 1
+fi
+rm -rf backend/vendor backend/public/build
+tar -xzf "$TMP" -C backend && rm -f "$TMP"
+test -f backend/vendor/autoload.php && test -f backend/public/build/manifest.json
+
 C="docker compose -f deploy/server/compose.yml --env-file $ENV"
 $C build app
 $C up -d

@@ -1,0 +1,26 @@
+# Builds vendor/ + public/build for every push and attaches them to release "bundle-<commit>",
+# so servers without foreign registry access (deploy/server/install.sh) only download one file.
+name: bundle
+on:
+  push:
+    branches: [claude/project-thread-fcbfxh]
+    paths: [backend/**, deploy/**, .github/workflows/bundle.yml]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, zip, gd, bcmath, pdo_mysql', tools: composer:v2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: composer install --no-dev --no-scripts --optimize-autoloader --prefer-dist --no-interaction
+      - run: npm ci --no-audit --no-fund && npm run build
+      - run: tar -czf ../bundle.tar.gz vendor public/build
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          TAG=bundle-$(git rev-parse --short=12 HEAD)
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" ../bundle.tar.gz --target "$GITHUB_SHA" --prerelease --title "$TAG" --notes "vendor + public/build for $GITHUB_SHA"

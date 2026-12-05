@@ -4,7 +4,7 @@
 name: cineprogram
 
 x-app: &app
-  build: { context: ../.., dockerfile: deploy/php/Dockerfile }
+  build: { context: ../.., dockerfile: deploy/server/Dockerfile, args: { ALPINE_MIRROR: "${ALPINE_MIRROR:-https://mirror.arvancloud.ir/alpine}" } }
   image: cineprogram-app:latest
   restart: unless-stopped
   env_file: ../../backend/.env
