@@ -4,7 +4,6 @@ name: bundle
 on:
   push:
     branches: [claude/project-thread-fcbfxh]
-    paths: [backend/**, deploy/**, .github/workflows/bundle.yml]
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
