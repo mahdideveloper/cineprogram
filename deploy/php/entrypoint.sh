@@ -14,4 +14,7 @@ if [ "${ROLE:-app}" = "app" ]; then
   if [ -d /srv/public ]; then rm -rf /srv/public/* && cp -a public/. /srv/public/; fi
 fi
 
+# Files created by "docker exec ... artisan" run as root; keep storage writable for php-fpm.
+chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
+
 exec "$@"
