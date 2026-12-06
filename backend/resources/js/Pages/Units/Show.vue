@@ -15,6 +15,7 @@ import KanbanBoard from '@/Components/KanbanBoard.vue';
 import ChatPanel from '@/Components/ChatPanel.vue';
 import ModulePanel from '@/Components/ModulePanel.vue';
 import { fa, ago } from '@/lib/fa';
+import { unitGuides, moduleGuides, commonUnitTabs } from '@/lib/guide';
 
 const props = defineProps({ project: Object, unit: Object, tab: String, data: [Array, Object], modulesMeta: Object });
 const tabs = computed(() => [
@@ -40,13 +41,15 @@ const submitReport = () => report.transform(({ pct, ...d }) => ({ ...d, progress
 const submitTicket = () => ticket.transform((d) => ({ ...d, links: d.links.map((l) => ({ type: l.type, id: l.id })) })).post(route('tickets.store', [props.project.id, props.unit.id]), { forceFormData: true, preserveScroll: true, onSuccess: () => { ticketModal.value = false; ticket.reset(); } });
 const submitUpload = () => upload.post(route('gallery.store', [props.project.id, props.unit.id]), { forceFormData: true, preserveScroll: true, onSuccess: () => { uploadModal.value = false; upload.reset(); } });
 const submitGroup = () => group.transform((d) => ({ title: d.title, roles: d.roles.split('،').map((s) => s.trim()).filter(Boolean) })).post(route('units.subgroups.store', [props.project.id, props.unit.id]), { preserveScroll: true, onSuccess: () => { groupModal.value = false; group.reset(); } });
+const guideModal = ref(false);
+const guide = computed(() => unitGuides[props.unit.key] || null);
 const otherUnits = computed(() => props.project.units.filter((u) => u.id !== props.unit.id));
 </script>
 
 <template>
     <Head :title="unit.title" />
     <AppLayout :title="unit.title">
-        <section class="relative mb-6 overflow-hidden rounded-3xl border border-white/10 p-6">
+        <section class="relative mb-6 overflow-hidden rounded-3xl border border-white/10 p-6" data-tour="unit-head">
             <div class="absolute inset-0 opacity-30" :style="{ background: `radial-gradient(circle at 85% 20%, ${unit.color}, transparent 55%)` }"></div>
             <div class="relative flex flex-wrap items-center gap-4">
                 <div class="grid size-14 place-items-center rounded-2xl text-ink-950" :style="{ background: unit.color, boxShadow: `0 10px 40px -8px ${unit.color}` }"><Icon :name="unit.icon" :size="26" /></div>
@@ -54,7 +57,8 @@ const otherUnits = computed(() => props.project.units.filter((u) => u.id !== pro
                     <h2 class="text-2xl font-black">{{ unit.title }}</h2>
                     <p class="mt-1 flex items-center gap-2 text-sm text-ink-300" v-if="unit.head"><Avatar :user="unit.head" :size="20" />سرپرست: {{ unit.head.name }}</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-2" data-tour="unit-actions">
+                    <button class="btn-ghost" data-tour="unit-guide" @click="guideModal = true"><Icon name="book" :size="16" />راهنمای این واحد</button>
                     <button class="btn-primary" @click="reportModal = true"><Icon name="report" :size="16" />گزارش جدید</button>
                     <button class="btn-ghost" @click="ticketModal = true"><Icon name="ticket" :size="16" />تیکت</button>
                     <button class="btn-ghost" @click="uploadModal = true"><Icon name="upload" :size="16" />آپلود</button>
@@ -62,7 +66,7 @@ const otherUnits = computed(() => props.project.units.filter((u) => u.id !== pro
             </div>
         </section>
 
-        <Tabs :tabs="tabs" :model-value="tab" @update:model-value="go" class="mb-6" />
+        <Tabs :tabs="tabs" :model-value="tab" @update:model-value="go" class="mb-6" data-tour="unit-tabs" />
 
         <!-- Reports -->
         <div v-if="tab === 'reports'" class="space-y-4">
@@ -185,6 +189,26 @@ const otherUnits = computed(() => props.project.units.filter((u) => u.id !== pro
             <img v-if="lightbox?.kind === 'image'" :src="lightbox.url" class="w-full rounded-xl" />
             <video v-else-if="lightbox?.kind === 'video'" :src="lightbox.url" controls class="w-full rounded-xl"></video>
             <a v-else-if="lightbox" :href="lightbox.url" class="btn-primary" target="_blank">دانلود</a>
+        </Modal>
+        <Modal :show="guideModal" :title="'راهنمای واحد ' + unit.title" wide @close="guideModal = false">
+            <div class="space-y-5 text-sm leading-7">
+                <div v-if="guide">
+                    <p class="mb-2 font-bold text-gold-200">کارهای این واحد در سینه‌پروگرام</p>
+                    <ul class="list-disc space-y-1 pr-5 text-ink-200"><li v-for="d in guide.duties" :key="d">{{ d }}</li></ul>
+                    <p class="mt-3 rounded-xl bg-white/[.04] p-3 text-ink-300">نکته: {{ guide.tips }}</p>
+                </div>
+                <div v-if="Object.keys(modulesMeta || {}).length">
+                    <p class="mb-2 font-bold text-gold-200">ابزارهای اختصاصی</p>
+                    <div v-for="(m, k) in modulesMeta" :key="k" class="mb-2 rounded-xl border border-white/5 p-3"><p class="font-medium">{{ m.title }}</p><p class="text-ink-300">{{ moduleGuides[k] }}</p></div>
+                </div>
+                <div>
+                    <p class="mb-2 font-bold text-gold-200">تب‌های مشترک همه‌ی واحدها</p>
+                    <div v-for="[t, d] in commonUnitTabs" :key="t" class="mb-1.5"><span class="font-medium">{{ t }}:</span> <span class="text-ink-300">{{ d }}</span></div>
+                </div>
+                <div class="flex gap-2">
+                    <Link :href="route('help', { topic: 'unit:' + unit.key })" class="btn-ghost text-xs">راهنمای کامل</Link>
+                </div>
+            </div>
         </Modal>
     </AppLayout>
 </template>

@@ -46,7 +46,7 @@ const openUnit = (u) => router.visit(route('units.show', [props.project.id, u.id
         </section>
 
         <!-- Stats -->
-        <div class="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div class="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-5" data-tour="stats">
             <Stat label="عوامل" :value="fa(stats.members)" icon="users" />
             <Stat label="تیکت‌های باز" :value="fa(stats.open_tickets)" icon="ticket" tone="rose" />
             <Stat label="منتظر تأیید" :value="fa(stats.pending_approvals)" icon="stamp" tone="violet" />
@@ -57,7 +57,7 @@ const openUnit = (u) => router.visit(route('units.show', [props.project.id, u.id
 
         <div class="grid gap-6 xl:grid-cols-3">
             <!-- Units -->
-            <section class="glass overflow-hidden xl:col-span-2">
+            <section class="glass overflow-hidden xl:col-span-2" data-tour="orbit">
                 <div class="flex items-center justify-between border-b border-white/5 px-5 py-4">
                     <h3 class="font-bold">واحدهای پروژه</h3>
                     <div class="flex gap-1 rounded-xl bg-white/5 p-1 text-xs">

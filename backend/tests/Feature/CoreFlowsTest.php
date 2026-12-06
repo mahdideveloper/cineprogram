@@ -52,6 +52,13 @@ class CoreFlowsTest extends CineTestCase
             ->get(route('projects.show', $this->project()->id))->assertNotFound();
     }
 
+    public function test_help_page_lists_every_unit_template(): void
+    {
+        $res = $this->as('09120000005')->get(route('help', ['topic' => 'unit:camera']))->assertOk();
+        $res->assertInertia(fn ($page) => $page->component('Help/Index', false)->where('topic', 'unit:camera')
+            ->has('units', count(config('film_units'))));
+    }
+
     public function test_phone_numbers_of_other_members_are_never_sent(): void
     {
         $res = $this->as('09120000001')->get(route('members.index', $this->project()->id));

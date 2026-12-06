@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\Auth\OtpLoginController;
 use App\Http\Controllers\Web\BackupController;
 use App\Http\Controllers\Web\BillingController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\HelpController;
 use App\Http\Controllers\Web\InvitationController;
 use App\Http\Controllers\Web\Project as P;
 use App\Http\Controllers\Web\WorkspaceController;
@@ -28,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::post('workspaces', [WorkspaceController::class, 'store'])->name('workspaces.store');
     Route::post('workspaces/{tenant}/switch', [WorkspaceController::class, 'switch'])->name('workspaces.switch');
 
+    Route::get('help', HelpController::class)->name('help');
     Route::get('account', [AccountController::class, 'edit'])->name('account.edit');
     Route::post('account', [AccountController::class, 'update'])->name('account.update');
     Route::get('notifications', [AccountController::class, 'notifications'])->name('notifications.index');
