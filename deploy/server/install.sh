@@ -52,7 +52,9 @@ test -f backend/vendor/autoload.php && test -f backend/public/build/manifest.jso
 C="docker compose -f deploy/server/compose.yml --env-file $ENV"
 $C build app
 $C up -d
-echo "Waiting for app…"; for i in $(seq 1 60); do $C exec -T app php artisan --version >/dev/null 2>&1 && break; sleep 3; done
+# The entrypoint migrates and caches first, then starts php-fpm: wait for php-fpm so the schema is ready.
+echo "Waiting for app (migrations)…"; for i in $(seq 1 100); do $C exec -T app pgrep -x php-fpm >/dev/null 2>&1 && break; sleep 3; done
+$C exec -T app pgrep -x php-fpm >/dev/null || { $C logs --tail=60 app; echo "App did not start — see log above."; exit 1; }
 $C exec -T app php artisan db:seed --force      # plans + super admin (no demo data in production)
 $C exec -T app php artisan queue:restart || true
 $C ps
